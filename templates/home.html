@@ -1,0 +1,19 @@
+<html>
+    <head>
+        
+        <title>
+            {% if title %}
+                First page- {{title}}
+            {% else %}
+                First page
+            {% endif %}
+        </title>
+    </head>
+    <body>
+        <h1>This is home page</h1>
+        {% for post in posts %}
+            <h2>{{post.title}}</h2>
+            <p>{{post.content}}</p>
+        {% endfor %}
+    </body>
+</html>
