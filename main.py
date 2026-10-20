@@ -1,23 +1,39 @@
 from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from datetime import datetime
 
 app = FastAPI()
+
+# Mount the static directory for CSS, JS, images, etc.
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Set up Jinja2 templates
 templates = Jinja2Templates(directory="templates")
 
+# Mock posts structured with nested author objects to match home.html
 posts: list[dict] = [
     {
         "id": 1,
-        "author": "Corey Schafer",
+        "author": {
+            "id": 1,
+            "username": "Corey Schafer",
+            "image_path": "/static/profile_pics/default.jpg"
+        },
         "title": "FastAPI is Awesome",
         "content": "This framework is really easy to use and super fast.",
-        "date_posted": "April 20, 2025",
+        "date_posted": datetime(2025, 4, 20),
     },
     {
         "id": 2,
-        "author": "Jane Doe",
+        "author": {
+            "id": 2,
+            "username": "Jane Doe",
+            "image_path": "/static/profile_pics/default.jpg"
+        },
         "title": "Python is Great for Web Development",
-        "content": "Python is a great language for web development, and FastAPI makes it even b",
-        "date_posted": "April 21, 2025",
+        "content": "Python is a great language for web development, and FastAPI makes it even better.",
+        "date_posted": datetime(2025, 4, 21),
     },
 ]
 
@@ -29,3 +45,18 @@ def home(request: Request):
 @app.get("/api/posts")
 def get_posts():
     return posts
+
+from fastapi.responses import HTMLResponse
+
+# Placeholder routes so url_for() in layout.html resolves (real pages come later)
+@app.get("/account", include_in_schema=False)
+def account_page():
+    return HTMLResponse("<h1>Account page coming soon</h1>")
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    return HTMLResponse("<h1>Login page coming soon</h1>")
+
+@app.get("/register", include_in_schema=False)
+def register_page():
+    return HTMLResponse("<h1>Register page coming soon</h1>")
