@@ -16,7 +16,7 @@
                         <small class="text-body-secondary">{{ post.date_posted.strftime("%B %d, %Y") }}</small>
                     </div>
                     <h2>
-                        <a class="article-title" href="#">{{ post.title }}</a>
+                        <a class="article-title" href="{{url_for('get_post', post_id=post.get('id'))}}">{{ post.title }}</a>
                     </h2>
                     <p class="article-content">{{ post.content }}</p>
                 </div>
