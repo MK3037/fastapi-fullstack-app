@@ -1,14 +1,19 @@
+#FASTAPI
 from fastapi import FastAPI, Request, HTTPException, status, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+#ERROR HANDLER
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-import models
-from database import Base, engine, get_db
+#PYDANTIC
 from schemas import PostCreate, PostResponse,UserCreate, UserResponse
 
+#DATABASE
+import models
+from database import Base, engine, get_db
 from typing import Annotated
 from sqlalchemy import select
 from sqlalchemy.orm import Session 
@@ -76,7 +81,7 @@ def user_posts_page(
 
 @app.post("/api/users",response_model=UserResponse,status_code=status.HTTP_201_CREATED)
 def create_users(user:UserCreate, db:Annotated[Session, Depends(get_db)]):
-    result=db.execute(select(models.User).where(models.User.username==user.name))
+    result=db.execute(select(models.User).where(models.User.username==user.username))
     existing_user=result.scalars().first()
     if existing_user:
         raise HTTPException(
@@ -103,7 +108,7 @@ def create_users(user:UserCreate, db:Annotated[Session, Depends(get_db)]):
     return new_user
 
 
-@app.get("api/users/{user_id}", response_model=UserResponse)
+@app.get("/api/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db:Annotated[Session, Depends(get_db)]):
     result=db.execute(select(models.User).where(models.User.id==user_id),)
     user=result.scalars().first()

@@ -13,7 +13,7 @@ class UserResponse(UserBase):
 
     id: int
     image_file: str | None
-    image: str
+    image_path: str
 
 
 class PostBase(BaseModel):
