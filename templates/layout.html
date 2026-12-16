@@ -10,7 +10,7 @@
             <title>FastAPI Blog</title>
         {% endif %}
         <meta name="description" content="FastAPI Tutorial">
-        <meta name="author" content="Mihir Kurani">
+
         <!-- Open Graph Tags: The title of the page for social media sharing. It can match the title tag or be more descriptive. -->
         <meta property="og:title" content="FastAPI Blog">
         <!-- Open Graph Tags: Typically set to "website" for static sites or "article" for content-heavy pages. -->
@@ -80,14 +80,17 @@
                         <!-- Navbar Right Side -->
                         <div class="navbar-nav">
                             <!-- Shown when logged in (hidden by default, shown via JS) -->
-                            <div id="loggedInNav" class="d-flex">
+                            <div id="loggedInNav" class="d-none flex-column flex-md-row align-items-start align-items-md-center">
                                 <button class="btn btn-outline-light mb-2 mb-md-0 me-md-2"
                                         type="button"
                                         data-bs-toggle="modal"
                                         data-bs-target="#createPostModal">New Post</button>
-                                <a class="btn btn-light mb-2 mb-md-0 me-md-3"
-                                   href="{{ url_for("account_page") }}"
+                                <a class="nav-link mb-2 mb-md-0 me-md-2"
+                                   href="{{ url_for('account_page') }}"
                                    id="accountBtn">Account</a>
+                                <button class="btn btn-outline-light mb-2 mb-md-0 me-md-3"
+                                        type="button"
+                                        id="logoutBtn">Logout</button>
                             </div>
                             <!-- Shown when logged out -->
                             <div id="loggedOutNav">
@@ -258,7 +261,9 @@
         </script>
         <!-- Auth State Management -->
         <script type="module">
-            import { getCurrentUser } from '/static/js/auth.js';
+            import { getCurrentUser, logout } from '/static/js/auth.js';
+
+            document.getElementById('logoutBtn').addEventListener('click', logout);
 
             async function updateAuthUI() {
                 const user = await getCurrentUser();
@@ -279,7 +284,7 @@
                 }
             }
 
-            // updateAuthUI();  // re-enable once /api/users/me and login exist
+            updateAuthUI();
         </script>
         <!-- Create Post Form Handler -->
         <script type="module">
@@ -296,11 +301,16 @@
             // Stop default form submission - we'll handle it with JavaScript
             event.preventDefault();
 
-            const token = getToken();  // null for now, that's fine
+            const token = getToken();
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
 
+            // Gather form values into a plain object {title: "...", content: "..."}
             const formData = new FormData(createForm);
             const postData = Object.fromEntries(formData.entries());
-            postData.user_id = 1;  // TEMP: must be an existing user's id
+
             
 
             try {

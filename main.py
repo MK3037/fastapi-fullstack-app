@@ -95,14 +95,23 @@ from fastapi.responses import HTMLResponse
 def account_page():
     return HTMLResponse("<h1>Account page coming soon</h1>")
 
+## login and register template_routes
 @app.get("/login", include_in_schema=False)
-def login_page():
-    return HTMLResponse("<h1>Login page coming soon</h1>")
+async def login_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "login.html",
+        {"title": "Login"},
+    )
+
 
 @app.get("/register", include_in_schema=False)
-def register_page():
-    return HTMLResponse("<h1>Register page coming soon</h1>")
-
+async def register_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "register.html",
+        {"title": "Register"},
+    )
 
 @app.exception_handler(StarletteHTTPException)
 async def general_http_exception_handler(request: Request, exception: StarletteHTTPException):
