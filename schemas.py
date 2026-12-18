@@ -31,11 +31,11 @@ class Token(BaseModel):
 
 class PostBase(BaseModel):
     title:str =Field(min_length=1, max_length=100)
-    content:str=Field(min_length=1, max_length=100)
+    content:str=Field(min_length=1, max_length=1000)
 
 
 class PostCreate(PostBase):
-    user_id: int #temp
+    pass
 
 class PostUpdate(BaseModel):
     title:str | None =Field(default=None, min_length=1, max_length=100)

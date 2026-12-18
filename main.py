@@ -89,11 +89,13 @@ async def user_posts_page(request: Request,user_id: int,db: Annotated[AsyncSessi
 
 
 
-from fastapi.responses import HTMLResponse
-# Placeholder routes so url_for() in layout.html resolves (real pages come later)
 @app.get("/account", include_in_schema=False)
-def account_page():
-    return HTMLResponse("<h1>Account page coming soon</h1>")
+async def account_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "account.html",
+        {"title": "Account"},
+    )
 
 ## login and register template_routes
 @app.get("/login", include_in_schema=False)
