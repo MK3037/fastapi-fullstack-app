@@ -17,6 +17,15 @@ wheels = [
 ]
 
 [[package]]
+name = "aiosmtplib"
+version = "6.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/11/577ae6795fd6bd13e441f895e27d152b69f6f4278f9d41534266c865a0d9/aiosmtplib-6.0.0.tar.gz", hash = "sha256:0ccbc41b9628fec217b621a6d30650288bec05c53aedd1cd9f3d0d3afe27469c", size = 99259, upload-time = "2026-12-30T17:30:45.888Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3f/48/c89b7022e6eca493572a9fc90871b22899621d5c35679f9d4ebcab0ff0a1/aiosmtplib-6.0.0-py3-none-any.whl", hash = "sha256:172b58ac414c46702ac29ec1a46ef7380b9b900013f5f7fb0a93ad94ba818877", size = 35828, upload-time = "2026-12-30T17:30:44.754Z" },
+]
+
+[[package]]
 name = "aiosqlite"
 version = "0.22.1"
 source = { registry = "https://pypi.org/simple" }
@@ -371,6 +380,7 @@ name = "fast"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "aiosmtplib" },
     { name = "aiosqlite" },
     { name = "config" },
     { name = "fastapi", extra = ["standard"] },
@@ -384,6 +394,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "aiosmtplib", specifier = ">=6.0.0" },
     { name = "aiosqlite", specifier = ">=0.22.1" },
     { name = "config", specifier = ">=0.5.1" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.146.0" },

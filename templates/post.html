@@ -15,9 +15,8 @@
         </div>
         <h2 class="article-title">{{ post.title }}</h2>
         <p class="article-content">{{ post.content }}</p>
-        <!-- Only show edit/delete options if user_id is 1 (TEMPORARY - until authentication) -->
-        {% if post.user_id == 1 %}
-          <div class="post-actions mt-3 pt-3 border-top">
+        <!-- Hidden by default, shown by JS only to the post's author -->
+          <div id="postActions" class="post-actions mt-3 pt-3 border-top d-none">
             <button type="button"
                     class="btn btn-outline-secondary me-1"
                     data-bs-toggle="modal"
@@ -27,7 +26,6 @@
                     data-bs-toggle="modal"
                     data-bs-target="#deleteModal">Delete Post</button>
           </div>
-        {% endif %}
       </div>
     </div>
   </article>
@@ -57,6 +55,7 @@
                     id="editTitle"
                     name="title"
                     value="{{ post.title }}"
+                    maxlength="100"
                     required>
             </div>
             <div class="mb-3">
@@ -65,6 +64,7 @@
                         id="editContent"
                         name="content"
                         rows="5"
+                        maxlength="1000"
                         required>{{ post.content }}</textarea>
             </div>
           </div>
@@ -110,12 +110,19 @@
 {% endblock content %}
 {% block scripts %}
     <script type="module">
-    import { getToken } from '/static/js/auth.js';
+    import { getToken, getCurrentUser } from '/static/js/auth.js';
     import { getErrorMessage, showModal, hideModal } from '/static/js/utils.js';
 
     const postId = {{ post.id }};
 
-    // Builds headers; adds Authorization only if a token exists (TEMP until login is built)
+    // Show Edit/Delete only if the logged-in user wrote this post
+    getCurrentUser().then((user) => {
+        if (user && user.id === {{ post.user_id }}) {
+            document.getElementById('postActions').classList.remove('d-none');
+        }
+    });
+
+    // Adds the Authorization header if a token exists
     function buildHeaders(extra = {}) {
         const token = getToken();
         return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
@@ -142,6 +149,11 @@
                 headers: buildHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify(postData),
             });
+
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
 
             if (response.status === 403) {
                 showError('You are not authorized to edit this post.', 'editModal');
@@ -174,6 +186,11 @@
                 method: 'DELETE',
                 headers: buildHeaders(),
             });
+
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
 
             if (response.status === 403) {
                 showError('You are not authorized to delete this post.', 'deleteModal');
